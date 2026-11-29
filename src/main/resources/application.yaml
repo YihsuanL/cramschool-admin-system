@@ -1,0 +1,51 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: project
+
+  datasource:
+    url: jdbc:mysql://localhost:3307/cramschool_db?useUnicode=true&characterEncoding=utf8mb4&connectionCollation=utf8mb4_unicode_ci&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Taipei
+    username: cramuser
+    password: crampassword
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # 資料表結構與種子資料由 docker-compose 的 MySQL initdb 在「第一次建立資料庫」時載入。
+  # schema.sql 內含 DROP TABLE，絕對不可設為 always，否則每次重啟都會清空所有正式資料。
+  sql:
+    init:
+      mode: never
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 3000ms
+    elasticsearch:
+      repositories:
+        enabled: true
+
+  elasticsearch:
+    uris: http://localhost:9200
+
+app:
+  security:
+    # 密碼請勿寫在設定檔，改用環境變數提供：
+    #   APP_SECURITY_ADMIN_PASSWORD（必填）、APP_SECURITY_STAFF_PASSWORD（選填）
+    # 可填明碼（啟動時以 BCrypt 雜湊後存在記憶體）或預先雜湊的 {bcrypt}$2a$... 值。
+    admin-username: ${APP_SECURITY_ADMIN_USERNAME:boss}
+    staff-username: ${APP_SECURITY_STAFF_USERNAME:staff}
+
+logging:
+  level:
+    com.gtalent.project: DEBUG
+    org.springframework.data.elasticsearch: INFO
