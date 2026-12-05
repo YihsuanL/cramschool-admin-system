@@ -5,16 +5,27 @@ services:
     container_name: project-app
     ports:
       - "127.0.0.1:8081:8080"
+    env_file:
+      - .env
     environment:
-      # 不再使用 local profile（local 會讓匿名使用者取得 ADMIN 權限）
-      APP_SECURITY_ADMIN_PASSWORD: ${APP_SECURITY_ADMIN_PASSWORD:-}   # 未設定時 app 會拒絕啟動
-      APP_SECURITY_STAFF_PASSWORD: ${APP_SECURITY_STAFF_PASSWORD:-}
+      APP_SECURITY_ADMIN_USERNAME: ${APP_SECURITY_ADMIN_USERNAME}
+      APP_SECURITY_ADMIN_PASSWORD: ${APP_SECURITY_ADMIN_PASSWORD}
+      APP_SECURITY_TEACHER_USERNAME: ${APP_SECURITY_TEACHER_USERNAME}
+      APP_SECURITY_TEACHER_PASSWORD: ${APP_SECURITY_TEACHER_PASSWORD}
+      APP_SECURITY_STUDENT_USERNAME: ${APP_SECURITY_STUDENT_USERNAME}
+      APP_SECURITY_STUDENT_PASSWORD: ${APP_SECURITY_STUDENT_PASSWORD}
+      # 帳密 (APP_SECURITY_*) 已交由上方的 env_file 直接注入，避免 YAML 變數插值破壞 BCrypt 的 $ 符號
       SERVER_ADDRESS: 0.0.0.0
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cramschool_db?useUnicode=true&characterEncoding=utf8mb4&connectionCollation=utf8mb4_unicode_ci&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Taipei
-      SPRING_DATASOURCE_USERNAME: cramuser
-      SPRING_DATASOURCE_PASSWORD: crampassword
+      TZ: Asia/Taipei
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cramschool_db?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Taipei
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_PROPERTIES_HIBERNATE_JDBC_TIME_ZONE: Asia/Taipei
+      SPRING_SQL_INIT_ENCODING: UTF-8
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
@@ -31,10 +42,10 @@ services:
     image: mysql:8.0
     container_name: cramschool-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: cramschool_db
-      MYSQL_USER: cramuser
-      MYSQL_PASSWORD: crampassword
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       TZ: Asia/Taipei
     ports:
       - "127.0.0.1:3307:3306"
@@ -44,7 +55,7 @@ services:
       - ./src/main/resources/data.sql:/docker-entrypoint-initdb.d/02_data.sql
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpassword"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p\"$${MYSQL_ROOT_PASSWORD}\""]
       interval: 10s
       timeout: 5s
       retries: 10

@@ -3,8 +3,8 @@ package com.gtalent.project.config;
 import com.gtalent.project.controller.InvoiceController;
 import com.gtalent.project.controller.ReportController;
 import com.gtalent.project.controller.StudentController;
-import com.gtalent.project.model.InvoiceDto.InvoiceResponse;
 import com.gtalent.project.model.Invoice.InvoiceStatus;
+import com.gtalent.project.model.InvoiceDto.InvoiceResponse;
 import com.gtalent.project.model.ReportDto.DashboardSummaryResponse;
 import com.gtalent.project.service.EsSearchService;
 import com.gtalent.project.service.InvoiceService;
@@ -21,7 +21,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -46,12 +47,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "app.security.admin-username=boss",
         "app.security.admin-password=test-admin-pw",
         "app.security.staff-username=staff",
-        "app.security.staff-password=test-staff-pw"
+        "app.security.staff-password=test-staff-pw",
+        "app.security.teacher-username=teacher",
+        "app.security.teacher-password=test-teacher-pw",
+        "app.security.student-username=student",
+        "app.security.student-password=test-student-pw"
 })
 class SecurityConfigTest {
 
     @Autowired private MockMvc mockMvc;
     @Autowired private UserDetailsService userDetailsService;
+    @Autowired private PasswordEncoder passwordEncoder;
 
     @MockBean private StudentService studentService;
     @MockBean private EsSearchService esSearchService;
@@ -75,14 +81,19 @@ class SecurityConfigTest {
     }
 
     @Test
-    void anonymousCannotOpenAdminPage() throws Exception {
-        mockMvc.perform(get("/index.html")).andExpect(status().isUnauthorized());
+    void anonymousCanOpenPortalHomePageButCannotCallApi() throws Exception {
+        mockMvc.perform(get("/index.html"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/students"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
     void wrongPasswordIsRejected() throws Exception {
         mockMvc.perform(get("/api/v1/students").with(httpBasic("boss", "admin123")))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value(401));
     }
 
     @Test
@@ -91,6 +102,28 @@ class SecurityConfigTest {
 
         mockMvc.perform(get("/api/v1/students").with(httpBasic("staff", "test-staff-pw")))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void teacherAndStudentCanOnlyCallGetApi() throws Exception {
+        when(studentService.getStudents(any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
+
+        // GET 查詢應放行
+        mockMvc.perform(get("/api/v1/students").with(httpBasic("teacher", "test-teacher-pw")))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/students").with(httpBasic("student", "test-student-pw")))
+                .andExpect(status().isOk());
+
+        // POST 修改應回傳 403 Forbidden
+        mockMvc.perform(post("/api/v1/invoices").with(httpBasic("teacher", "test-teacher-pw"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value(403));
+
+        mockMvc.perform(post("/api/v1/invoices").with(httpBasic("student", "test-student-pw"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value(403));
     }
 
     @Test
@@ -128,28 +161,42 @@ class SecurityConfigTest {
     void passwordsAreStoredAsBcryptHashes() {
         UserDetails admin = userDetailsService.loadUserByUsername("boss");
 
-        assertThat(admin.getPassword()).startsWith("{bcrypt}").doesNotContain("test-admin-pw");
+        assertThat(admin.getPassword())
+                .startsWith("$2a$")
+                .doesNotStartWith("{bcrypt}")
+                .doesNotContain("test-admin-pw");
+        assertThat(passwordEncoder.matches("test-admin-pw", admin.getPassword())).isTrue();
     }
 
     @Test
-    void refusesToStartWithoutAdminPassword() {
-        PasswordEncoder encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    void refusesToStartWithoutAdminCredentials() {
+        PasswordEncoder encoder = new BCryptPasswordEncoder();
 
-        assertThatThrownBy(() -> new SecurityConfig().userDetailsService("boss", "", "staff", "", encoder))
+        assertThatThrownBy(() -> new SecurityConfig().userDetailsService(
+                "boss", "", "staff", "", "", "", "", "", encoder))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("APP_SECURITY_ADMIN_PASSWORD");
     }
 
     @Test
-    void acceptsPreHashedPasswordAndSkipsStaffWithoutPassword() {
-        PasswordEncoder encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    void acceptsPreHashedPasswordAndSkipsOptionalUsersWithoutCredentials() {
+        PasswordEncoder encoder = new BCryptPasswordEncoder();
         String hashed = encoder.encode("s3cret");
 
-        UserDetailsService users = new SecurityConfig().userDetailsService("boss", hashed, "staff", "", encoder);
+        UserDetailsService users = new SecurityConfig().userDetailsService(
+                "boss", hashed,
+                "staff", "",
+                "teacher", "",
+                "student", "",
+                encoder);
 
         assertThat(users.loadUserByUsername("boss").getPassword()).isEqualTo(hashed);
         assertThat(encoder.matches("s3cret", hashed)).isTrue();
-        assertThatThrownBy(() -> users.loadUserByUsername("staff")).isInstanceOf(
-                org.springframework.security.core.userdetails.UsernameNotFoundException.class);
+        assertThatThrownBy(() -> users.loadUserByUsername("staff"))
+                .isInstanceOf(UsernameNotFoundException.class);
+        assertThatThrownBy(() -> users.loadUserByUsername("teacher"))
+                .isInstanceOf(UsernameNotFoundException.class);
+        assertThatThrownBy(() -> users.loadUserByUsername("student"))
+                .isInstanceOf(UsernameNotFoundException.class);
     }
 }

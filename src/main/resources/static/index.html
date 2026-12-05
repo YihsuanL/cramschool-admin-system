@@ -50,424 +50,589 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased font-sans min-h-screen flex flex-col">
 
-<!-- 頂部導航列 -->
-<header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex justify-between items-center h-16">
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-xl shadow-md">
-          <i class="fa-solid fa-graduation-cap"></i>
-        </div>
-        <div>
-          <span class="text-xl font-bold text-slate-900 tracking-tight">文理補習班</span>
-          <span class="hidden md:inline-block ml-2 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">ERP 營運旗艦版</span>
-        </div>
+<!-- ==================== 0. 系統首頁與角色登入入口 ==================== -->
+<div id="portal-home" class="min-h-screen bg-gradient-to-br from-slate-900 via-brand-900 to-slate-800 text-white flex flex-col justify-between">
+  <!-- 首頁頂部導航 -->
+  <div class="max-w-7xl w-full mx-auto px-6 py-6 flex justify-between items-center">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center font-bold text-xl shadow-lg">
+        <i class="fa-solid fa-graduation-cap"></i>
       </div>
+      <div>
+        <span class="text-xl font-bold tracking-tight">光華文理升學補習班</span>
+        <span class="ml-2 text-xs px-2.5 py-0.5 rounded-full bg-white/15 text-blue-200">智慧校務與財務 ERP 系統</span>
+      </div>
+    </div>
+    <span class="text-xs text-slate-300 hidden sm:inline">Spring Boot 3 + MySQL + Redis + Elasticsearch</span>
+  </div>
 
-      <!-- 導航頁籤切換 -->
-      <nav class="flex space-x-1 sm:space-x-2">
-        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-brand-600 bg-brand-50">
-          <i class="fa-solid fa-chart-pie"></i><span class="hidden sm:inline">營運儀表板</span>
-        </button>
-        <button onclick="switchTab('students')" id="nav-students" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-brand-600 hover:bg-slate-100">
-          <i class="fa-solid fa-users"></i><span class="hidden sm:inline">學籍與手足</span>
-        </button>
-        <button onclick="switchTab('invoicing')" id="nav-invoicing" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-brand-600 hover:bg-slate-100">
-          <i class="fa-solid fa-file-invoice-dollar"></i><span class="hidden sm:inline">智慧開單與加選</span>
-        </button>
-        <button onclick="switchTab('payments')" id="nav-payments" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-brand-600 hover:bg-slate-100">
-          <i class="fa-solid fa-cash-register"></i><span class="hidden sm:inline">櫃檯收款消帳</span>
-        </button>
-      </nav>
+  <!-- 首頁主視覺與三角色入口 -->
+  <div class="max-w-6xl w-full mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <!-- 左側系統介紹 -->
+    <div class="lg:col-span-6 space-y-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/20 border border-brand-400/30 text-blue-200 text-xs font-semibold">
+        <i class="fa-solid fa-sparkles"></i> 專為國中小・高中升學補習班打造
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold leading-tight">
+        數位化教務排課、<br>智慧階梯計費與櫃檯核銷
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+        整合學籍手足免書費判定、國中小多科階梯優惠引擎、月中加選作廢舊單自動結轉，以及高併發防重複收款鎖。請選擇您的身分進入系統：
+      </p>
 
-      <!-- 櫃檯狀態與快速提示 -->
-      <div class="flex items-center space-x-3">
-        <div class="hidden lg:flex flex-col text-right text-xs">
-          <span class="text-slate-400">當前櫃檯經手</span>
-          <span class="font-semibold text-slate-700">行政主管 - A</span>
+      <!-- 三角色快捷選擇按鈕 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+        <button type="button" onclick="selectRolePortal('ADMIN')" id="role-card-ADMIN"
+                class="role-card text-left p-4 rounded-2xl bg-white/10 hover:bg-white/20 border-2 border-brand-400 transition-all">
+          <div class="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-user-tie"></i>
+          </div>
+          <div class="font-bold text-sm">行政人員登入</div>
+          <div class="text-[11px] text-blue-200 mt-0.5">櫃檯開單・收款・儀表板</div>
+        </button>
+
+        <button type="button" onclick="selectRolePortal('TEACHER')" id="role-card-TEACHER"
+                class="role-card text-left p-4 rounded-2xl bg-white/10 hover:bg-white/20 border-2 border-transparent transition-all">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-chalkboard-user"></i>
+          </div>
+          <div class="font-bold text-sm">授課老師登入</div>
+          <div class="text-[11px] text-emerald-200 mt-0.5">開課總覽・班級點名單</div>
+        </button>
+
+        <button type="button" onclick="selectRolePortal('STUDENT')" id="role-card-STUDENT"
+                class="role-card text-left p-4 rounded-2xl bg-white/10 hover:bg-white/20 border-2 border-transparent transition-all">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <div class="font-bold text-sm">學員／家長登入</div>
+          <div class="text-[11px] text-amber-200 mt-0.5">我的課表・學費帳單查詢</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- 右側登入表單卡片 -->
+    <div class="lg:col-span-6">
+      <div class="bg-white text-slate-800 rounded-3xl shadow-2xl p-6 sm:p-8 max-w-md mx-auto space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div>
+            <span id="login-role-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-100 text-brand-700">行政管理端</span>
+            <h2 id="login-role-title" class="text-xl font-bold text-slate-900 mt-1.5">行政人員系統登入</h2>
+          </div>
+          <div id="login-role-icon" class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-user-tie"></i>
+          </div>
         </div>
-        <div class="h-8 w-8 rounded-full bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-600">
-          <i class="fa-solid fa-user-tie"></i>
-        </div>
+
+        <form onsubmit="handlePortalLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">登入帳號</label>
+            <input type="text" id="login-username" required
+                   class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">登入密碼</label>
+            <input type="password" id="login-password" required placeholder="請輸入密碼"
+                   class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500">
+          </div>
+
+          <!-- Do not expose credentials in the client. -->
+          <div id="login-demo-hint" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
+            <span id="hint-cred-text">請輸入由系統管理員提供的帳號與密碼。</span>
+          </div>
+
+          <button type="submit" id="btn-portal-login"
+                  class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> 進入系統
+          </button>
+        </form>
       </div>
     </div>
   </div>
-</header>
 
-<!-- 主要內容區 -->
-<main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+  <div class="text-center py-4 text-xs text-slate-400">
+    © 2026 光華文理補習班 ERP 行政管理系統 | 展示作品集專用首頁入口
+  </div>
+</div>
 
-  <!-- 1. 老闆營運儀表板 TAB -->
-  <section id="tab-dashboard" class="tab-pane space-y-6">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-      <div>
-        <h1 class="text-2xl font-bold text-slate-900">營運財務儀表板</h1>
-        <p class="text-sm text-slate-500">2026年11月份 常態班與總複習營收實況分析</p>
-      </div>
-      <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm text-sm">
-        <i class="fa-regular fa-calendar-check text-brand-600"></i>
-        <span class="font-medium text-slate-600">目前結算週期：2026 年 11 月</span>
-      </div>
-    </div>
-
-    <!-- KPI 數據卡片 -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex justify-between items-center text-slate-500 mb-2">
-          <span class="text-xs font-semibold uppercase tracking-wider">本期預期總應收</span>
-          <span class="p-2 bg-blue-50 text-brand-600 rounded-lg"><i class="fa-solid fa-file-invoice"></i></span>
+<!-- ==================== 老師 / 學員 專屬唯讀查詢介面 ==================== -->
+<div id="portal-readonly-view" class="hidden min-h-screen bg-slate-50 flex flex-col">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div id="ro-header-icon" class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+          <i class="fa-solid fa-chalkboard-user"></i>
         </div>
-        <div class="text-2xl font-bold text-slate-900" id="kpi-expected-revenue">NT$ 0</div>
-        <div class="text-xs text-slate-400 mt-1">含加選結轉與特殊價微調</div>
-      </div>
-
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex justify-between items-center text-slate-500 mb-2">
-          <span class="text-xs font-semibold uppercase tracking-wider">實際累計已實收</span>
-          <span class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i class="fa-solid fa-sack-dollar"></i></span>
-        </div>
-        <div class="text-2xl font-bold text-emerald-600" id="kpi-actual-collected">NT$ 0</div>
-        <div class="flex items-center gap-2 mt-2">
-          <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-            <div id="kpi-progress-bar" class="bg-emerald-500 h-2 rounded-full" style="width: 0%"></div>
-          </div>
-          <span class="text-xs font-bold text-slate-700" id="kpi-rate">0%</span>
+        <div>
+          <span class="font-bold text-slate-900">光華文理補習班</span>
+          <span id="ro-role-tag" class="ml-2 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">教師專區</span>
         </div>
       </div>
-
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex justify-between items-center text-slate-500 mb-2">
-          <span class="text-xs font-semibold uppercase tracking-wider">今日櫃檯收訖交班</span>
-          <span class="p-2 bg-amber-50 text-amber-600 rounded-lg"><i class="fa-solid fa-vault"></i></span>
-        </div>
-        <div class="text-2xl font-bold text-amber-600" id="kpi-today-collected">NT$ 0</div>
-        <div class="text-xs text-slate-500 mt-1 flex justify-between">
-          <span>現金：<b id="kpi-today-cash">NT$ 0</b></span>
-          <span>匯款：<b id="kpi-today-bank">NT$ 0</b></span>
-        </div>
-      </div>
-
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex justify-between items-center text-slate-500 mb-2">
-          <span class="text-xs font-semibold uppercase tracking-wider">在籍學員總數</span>
-          <span class="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><i class="fa-solid fa-user-graduate"></i></span>
-        </div>
-        <div class="text-2xl font-bold text-indigo-700" id="kpi-student-count">0 位</div>
-        <div class="text-xs text-slate-400 mt-1">小五至國三、高中部學員</div>
-      </div>
-    </div>
-
-    <!-- 下半部：各年級營收分析 與 逾期未繳催繳清單 -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- 營收分佈與班級表現 -->
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-1 space-y-4">
-        <h3 class="font-bold text-slate-800 flex items-center gap-2">
-          <i class="fa-solid fa-chart-column text-brand-600"></i> 各學段營收概況
-        </h3>
-        <div class="space-y-4 pt-2">
-          <div>
-            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-              <span>國中部 (階梯多科優惠)</span>
-              <span id="stat-junior-rev">NT$ 0</span>
-            </div>
-            <div class="w-full bg-slate-100 rounded-full h-2.5">
-              <div id="stat-junior-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 70%"></div>
-            </div>
-          </div>
-          <div>
-            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-              <span>高中部 (每科 2,500)</span>
-              <span id="stat-senior-rev">NT$ 0</span>
-            </div>
-            <div class="w-full bg-slate-100 rounded-full h-2.5">
-              <div id="stat-senior-bar" class="bg-indigo-600 h-2.5 rounded-full" style="width: 25%"></div>
-            </div>
-          </div>
-          <div>
-            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-              <span>總複習專案班 (每科 600)</span>
-              <span id="stat-review-rev">NT$ 0</span>
-            </div>
-            <div class="w-full bg-slate-100 rounded-full h-2.5">
-              <div id="stat-review-bar" class="bg-amber-500 h-2.5 rounded-full" style="width: 15%"></div>
-            </div>
-          </div>
-        </div>
-        <div class="p-3 bg-blue-50 rounded-xl text-xs text-blue-900 border border-blue-100 mt-4 leading-relaxed">
-          <i class="fa-solid fa-circle-info mr-1 text-blue-600"></i>
-          <b>階梯計價提醒：</b>小五～國三英數自報 2 科每科各折 100（實收 1,900），報 3 科各折 200（實收 1,800）。
-        </div>
-      </div>
-
-      <!-- 逾期未繳 / 待收款名冊 -->
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2 space-y-4">
-        <div class="flex justify-between items-center">
-          <h3 class="font-bold text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-bell text-rose-500"></i> 未結清款項催繳清單
-          </h3>
-          <span class="text-xs font-semibold px-2.5 py-1 bg-rose-50 text-rose-700 rounded-full" id="overdue-badge">0 筆待繳</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm text-slate-600">
-            <thead class="bg-slate-50 text-slate-400 text-xs uppercase font-semibold border-b border-slate-200">
-            <tr>
-              <th class="py-3 px-3">帳單號</th>
-              <th class="py-3 px-3">學生 / 年級</th>
-              <th class="py-3 px-3">家長電話</th>
-              <th class="py-3 px-3 text-right">應收餘額</th>
-              <th class="py-3 px-3">到期日</th>
-              <th class="py-3 px-3 text-center">操作</th>
-            </tr>
-            </thead>
-            <tbody id="overdue-table-body" class="divide-y divide-slate-100">
-            <!-- 動態注入 -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. 學生學籍管理 TAB -->
-  <section id="tab-students" class="tab-pane hidden space-y-6">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-      <div>
-        <h1 class="text-2xl font-bold text-slate-900">學生學籍與手足名冊</h1>
-        <p class="text-sm text-slate-500">管理學籍資料、在班手足關係綁定（自動判定免收教材書本費）</p>
-      </div>
-      <button onclick="openStudentModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-medium text-sm shadow-md transition-all flex items-center gap-2">
-        <i class="fa-solid fa-user-plus"></i> 新增學生檔案
+      <button onclick="logoutPortal()" class="px-3.5 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> 切換身分 / 回首頁
       </button>
     </div>
+  </header>
 
-    <!-- 搜尋與過濾列 -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3">
-      <div class="relative flex-1">
-        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-        <input type="text" id="student-search-input" oninput="renderStudentsTable()" placeholder="快速檢索學生姓名、家長電話末四碼、就讀學校..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-      </div>
-      <select id="student-grade-filter" onchange="renderStudentsTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-        <option value="ALL">全部年級</option>
-        <option value="JUNIOR">國中小 (小五~國三)</option>
-        <option value="SENIOR">高中部 (高一~高三)</option>
-      </select>
-    </div>
-
-    <!-- 學生資料表格 -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm text-slate-600">
-          <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold border-b border-slate-200">
-          <tr>
-            <th class="py-3.5 px-4">學號/ID</th>
-            <th class="py-3.5 px-4">學生姓名</th>
-            <th class="py-3.5 px-4">就讀學校 / 年級</th>
-            <th class="py-3.5 px-4">家長聯絡電話</th>
-            <th class="py-3.5 px-4">手足家庭群組 (免書費資格)</th>
-            <th class="py-3.5 px-4">目前修課科目</th>
-            <th class="py-3.5 px-4 text-center">快捷動作</th>
-          </tr>
-          </thead>
-          <tbody id="student-table-body" class="divide-y divide-slate-100">
-          <!-- 動態產生 -->
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. 智慧開單與加選換班 TAB -->
-  <section id="tab-invoicing" class="tab-pane hidden space-y-6">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+  <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-6 flex-1">
+    <!-- 老師視角內容 -->
+    <div id="teacher-dashboard-content" class="hidden space-y-6">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">智慧開單與加選計算</h1>
-        <p class="text-sm text-slate-500">自動階梯多科折減、手動特殊價隔離計算、月中加選作廢舊單結轉</p>
+        <h1 class="text-2xl font-bold text-slate-900">授課教師教務總覽</h1>
+        <p class="text-sm text-slate-500">檢視本學期開設班級、授課對象與各班在籍學員點名單（唯讀權限）</p>
       </div>
-      <div class="flex gap-2">
-        <button onclick="resetInvoiceForm()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition-all">
-          <i class="fa-solid fa-arrow-rotate-left mr-1"></i> 重設表單
-        </button>
-      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="teacher-courses-grid"></div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- 左側開單表單 (7 cols) -->
-      <div class="lg:col-span-7 space-y-5">
-        <!-- 學生選取區 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center text-xs font-bold">1</span>
-            選擇繳費學生
-          </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">指定學生</label>
-              <select id="invoice-student-select" onchange="onInvoiceStudentChanged()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 bg-white">
-                <option value="">-- 請選擇學生 --</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">請款收費期別</label>
-              <input type="text" id="invoice-term-name" value="2026年11月份學費" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500">
-            </div>
-          </div>
-
-          <!-- 學生資訊快速預覽 -->
-          <div id="invoice-student-info" class="p-3 bg-slate-50 rounded-xl border border-slate-200 hidden text-xs text-slate-600 flex flex-wrap gap-4 items-center">
-            <span>年級：<b id="info-grade" class="text-slate-800">國二</b></span>
-            <span>家長：<b id="info-parent" class="text-slate-800">陳爸爸</b></span>
-            <span id="info-sibling-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 flex items-center gap-1">
-                <i class="fa-solid fa-tags"></i> 享有在班手足免書費
-              </span>
-          </div>
-
-          <!-- 月中加選作廢重開模式開關 -->
-          <div class="border-t border-slate-100 pt-3">
-            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-              <input type="checkbox" id="reissue-toggle" onchange="toggleReissueMode()" class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4">
-              <span class="font-semibold text-rose-600">啟用「月中加選 / 作廢舊單結轉重開」模式</span>
-            </label>
-            <div id="reissue-panel" class="hidden mt-3 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs space-y-2">
-              <div class="font-bold text-rose-900">選擇欲作廢之舊帳單（原單已繳金額將自動帶入抵扣）：</div>
-              <select id="reissue-old-invoice-select" onchange="calculateInvoice()" class="w-full px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-xs">
-                <option value="">-- 請選擇該生舊帳單 --</option>
-              </select>
-              <input type="text" id="reissue-reason" placeholder="請輸入作廢原因 (如: 月中加報理化班作廢重開)" class="w-full px-3 py-1.5 rounded-lg border border-rose-300 text-xs">
-            </div>
-          </div>
+    <!-- 學員/家長視角內容 -->
+    <div id="student-dashboard-content" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <h1 class="text-xl font-bold text-slate-900">學員／家長線上查詢專區</h1>
+          <p class="text-xs text-slate-500 mt-0.5">檢視已報名班別與歷史學費帳單狀態（唯讀權限）</p>
         </div>
-
-        <!-- 科目選擇區 (小五~高三英數自 + 總複習) -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <div class="flex justify-between items-center">
-            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center text-xs font-bold">2</span>
-              勾選報名課程
-            </h3>
-            <span class="text-xs text-slate-400">已自動對應該生適用課程</span>
-          </div>
-
-          <div id="courses-checkbox-container" class="space-y-3">
-            <!-- 動態產出課程勾選項目 -->
-          </div>
-        </div>
-
-        <!-- 手動特殊價輸入區 (完全隔離) -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <div class="flex justify-between items-center">
-            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-bold">3</span>
-              手動特殊價項目 (插班優惠/教材/雜費)
-            </h3>
-            <button type="button" onclick="addManualItemRow()" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg text-xs font-semibold transition-all">
-              <i class="fa-solid fa-plus mr-1"></i> 新增特殊項目
-            </button>
-          </div>
-          <p class="text-xs text-slate-400">※ 此處手動輸入金額獨立計算，絕對不計入國中小英數自階梯多科優惠科數 N。</p>
-          <div id="manual-items-list" class="space-y-2">
-            <!-- 手動項目清單 -->
-          </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-semibold text-slate-600">切換預覽學員：</label>
+          <select id="student-portal-selector" onchange="renderStudentPortal()" class="px-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white font-semibold"></select>
         </div>
       </div>
 
-      <!-- 右側即時試算看板 (5 cols) -->
-      <div class="lg:col-span-5 space-y-5">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5 sticky top-24">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 class="font-bold text-slate-900 text-lg">開單金額即時試算</h3>
-            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">即時連動中</span>
-          </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="font-bold text-slate-800 border-b pb-2"><i class="fa-solid fa-book-open text-amber-500 mr-2"></i>我的修課清單</h3>
+          <div id="student-portal-courses" class="space-y-2 text-sm"></div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2 space-y-3">
+          <h3 class="font-bold text-slate-800 border-b pb-2"><i class="fa-solid fa-file-invoice-dollar text-brand-600 mr-2"></i>我的學費帳單紀錄</h3>
+          <div id="student-portal-invoices" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
 
-          <!-- 細項清單預覽 -->
-          <div class="space-y-2 max-h-56 overflow-y-auto pr-1" id="preview-breakdown">
-            <div class="text-xs text-slate-400 text-center py-4">請先勾選學生與報名課程...</div>
-          </div>
+<!-- ==================== 行政管理端主系統容器 ==================== -->
+<div id="admin-app-container" class="hidden min-h-screen flex flex-col">
 
-          <!-- 金額拆解統計 -->
-          <div class="space-y-2 pt-3 border-t border-slate-100 text-sm">
-            <div class="flex justify-between text-slate-600">
-              <span>標準原價總額：</span>
-              <span id="preview-standard-total">NT$ 0</span>
-            </div>
-            <div class="flex justify-between text-emerald-600 font-medium">
-              <span>階梯多科折減 (報2科折100/報3科折200)：</span>
-              <span id="preview-step-discount">- NT$ 0</span>
-            </div>
-            <div class="flex justify-between text-violet-700">
-              <span>書費小計：</span>
-              <span id="preview-book-total">+ NT$ 0</span>
-            </div>
-            <div class="flex justify-between text-amber-700">
-              <span>特殊價/雜費小計：</span>
-              <span id="preview-manual-total">+ NT$ 0</span>
-            </div>
-            <div id="preview-transferred-row" class="flex justify-between text-rose-600 font-bold hidden">
-              <span>舊單已付結轉抵扣 (Transferred)：</span>
-              <span id="preview-transferred-credit">- NT$ 0</span>
-            </div>
-            <div class="flex justify-between items-center pt-2 border-t border-slate-200">
-              <span class="font-bold text-slate-900 text-base">本單最終應付差額：</span>
-              <span class="font-extrabold text-2xl text-brand-600" id="preview-final-payable">NT$ 0</span>
-            </div>
+  <!-- 頂部導航列 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-xl shadow-md">
+            <i class="fa-solid fa-graduation-cap"></i>
           </div>
+          <div>
+            <span class="text-xl font-bold text-slate-900 tracking-tight">文理補習班</span>
+            <span class="hidden md:inline-block ml-2 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">ERP 營運旗艦版</span>
+          </div>
+        </div>
 
-          <!-- 開單按鈕 -->
-          <button onclick="commitGenerateInvoice()" class="w-full py-3.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2">
-            <i class="fa-solid fa-file-circle-check"></i> 正式產生請款帳單
+        <!-- 導航頁籤切換 -->
+        <nav class="flex space-x-1 sm:space-x-2">
+          <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-brand-600 bg-brand-50">
+            <i class="fa-solid fa-chart-pie"></i><span class="hidden sm:inline">營運儀表板</span>
+          </button>
+          <button onclick="switchTab('students')" id="nav-students" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-brand-600 hover:bg-slate-100">
+            <i class="fa-solid fa-users"></i><span class="hidden sm:inline">學籍與手足</span>
+          </button>
+          <button onclick="switchTab('invoicing')" id="nav-invoicing" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-brand-600 hover:bg-slate-100">
+            <i class="fa-solid fa-file-invoice-dollar"></i><span class="hidden sm:inline">智慧開單與加選</span>
+          </button>
+          <button onclick="switchTab('payments')" id="nav-payments" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-brand-600 hover:bg-slate-100">
+            <i class="fa-solid fa-cash-register"></i><span class="hidden sm:inline">櫃檯收款消帳</span>
+          </button>
+        </nav>
+
+        <!-- 櫃檯狀態與登出切換 -->
+        <div class="flex items-center space-x-3">
+          <div class="hidden lg:flex flex-col text-right text-xs">
+            <span class="text-slate-400">當前登入身分</span>
+            <span class="font-semibold text-slate-700" id="current-admin-label">行政主管 (boss)</span>
+          </div>
+          <button onclick="logoutPortal()" title="登出並切換身分" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i><span class="hidden sm:inline">切換身分</span>
           </button>
         </div>
       </div>
     </div>
-  </section>
+  </header>
 
-  <!-- 4. 櫃檯收款消帳與收據 TAB -->
-  <section id="tab-payments" class="tab-pane hidden space-y-6">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-      <div>
-        <h1 class="text-2xl font-bold text-slate-900">櫃檯收款消帳與對帳</h1>
-        <p class="text-sm text-slate-500">銀行匯款末五碼快速對帳、Redis 防連點扣款鎖、各科明細收據列印</p>
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+    <!-- 1. 老闆營運儀表板 TAB -->
+    <section id="tab-dashboard" class="tab-pane space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">營運財務儀表板</h1>
+          <p class="text-sm text-slate-500">2026年11月份 常態班與總複習營收實況分析</p>
+        </div>
+        <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm text-sm">
+          <i class="fa-regular fa-calendar-check text-brand-600"></i>
+          <span class="font-medium text-slate-600">目前結算週期：2026 年 11 月</span>
+        </div>
       </div>
-    </div>
 
-    <!-- 快速對帳檢索列 -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3">
-      <div class="relative flex-1">
-        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-        <input type="text" id="invoice-search-keyword" oninput="renderInvoiceList()" placeholder="輸入帳單號 (INV-)、學生姓名、或家長匯款末五碼..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+      <!-- KPI 數據卡片 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-center text-slate-500 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">本期預期總應收</span>
+            <span class="p-2 bg-blue-50 text-brand-600 rounded-lg"><i class="fa-solid fa-file-invoice"></i></span>
+          </div>
+          <div class="text-2xl font-bold text-slate-900" id="kpi-expected-revenue">NT$ 0</div>
+          <div class="text-xs text-slate-400 mt-1">含加選結轉與特殊價微調</div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-center text-slate-500 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">實際累計已實收</span>
+            <span class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i class="fa-solid fa-sack-dollar"></i></span>
+          </div>
+          <div class="text-2xl font-bold text-emerald-600" id="kpi-actual-collected">NT$ 0</div>
+          <div class="flex items-center gap-2 mt-2">
+            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div id="kpi-progress-bar" class="bg-emerald-500 h-2 rounded-full" style="width: 0%"></div>
+            </div>
+            <span class="text-xs font-bold text-slate-700" id="kpi-rate">0%</span>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-center text-slate-500 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">今日櫃檯收訖交班</span>
+            <span class="p-2 bg-amber-50 text-amber-600 rounded-lg"><i class="fa-solid fa-vault"></i></span>
+          </div>
+          <div class="text-2xl font-bold text-amber-600" id="kpi-today-collected">NT$ 0</div>
+          <div class="text-xs text-slate-500 mt-1 flex justify-between">
+            <span>現金：<b id="kpi-today-cash">NT$ 0</b></span>
+            <span>匯款：<b id="kpi-today-bank">NT$ 0</b></span>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-center text-slate-500 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">在籍學員總數</span>
+            <span class="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><i class="fa-solid fa-user-graduate"></i></span>
+          </div>
+          <div class="text-2xl font-bold text-indigo-700" id="kpi-student-count">0 位</div>
+          <div class="text-xs text-slate-400 mt-1">小五至國三、高中部學員</div>
+        </div>
       </div>
-      <select id="invoice-status-filter" onchange="renderInvoiceList()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-        <option value="ALL">全部狀態</option>
-        <option value="PENDING" selected>未結清 (PENDING / PARTIAL)</option>
-        <option value="PAID">已結清 (PAID)</option>
-        <option value="VOID">已作廢 (VOID)</option>
-      </select>
-    </div>
 
-    <!-- 帳單列表 -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm text-slate-600">
-          <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold border-b border-slate-200">
-          <tr>
-            <th class="py-3.5 px-4">帳單編號</th>
-            <th class="py-3.5 px-4">學生姓名 / 年級</th>
-            <th class="py-3.5 px-4">請款期別</th>
-            <th class="py-3.5 px-4 text-right">應收總額</th>
-            <th class="py-3.5 px-4 text-right">前單結轉抵扣</th>
-            <th class="py-3.5 px-4 text-right">實收入帳</th>
-            <th class="py-3.5 px-4 text-center">狀態</th>
-            <th class="py-3.5 px-4 text-center">櫃檯操作</th>
-          </tr>
-          </thead>
-          <tbody id="invoice-table-body" class="divide-y divide-slate-100">
-          <!-- 動態產出 -->
-          </tbody>
-        </table>
+      <!-- 下半部：各年級營收分析 與 逾期未繳催繳清單 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 營收分佈與班級表現 -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-1 space-y-4">
+          <h3 class="font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-brand-600"></i> 各學段營收概況
+          </h3>
+          <div class="space-y-4 pt-2">
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                <span>國中部 (階梯多科優惠)</span>
+                <span id="stat-junior-rev">NT$ 0</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2.5">
+                <div id="stat-junior-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 70%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                <span>高中部 (每科 2,500)</span>
+                <span id="stat-senior-rev">NT$ 0</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2.5">
+                <div id="stat-senior-bar" class="bg-indigo-600 h-2.5 rounded-full" style="width: 25%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                <span>總複習專案班 (每科 600)</span>
+                <span id="stat-review-rev">NT$ 0</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2.5">
+                <div id="stat-review-bar" class="bg-amber-500 h-2.5 rounded-full" style="width: 15%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="p-3 bg-blue-50 rounded-xl text-xs text-blue-900 border border-blue-100 mt-4 leading-relaxed">
+            <i class="fa-solid fa-circle-info mr-1 text-blue-600"></i>
+            <b>階梯計價提醒：</b>小五～國三英數自報 2 科每科各折 100（實收 1,900），報 3 科各折 200（實收 1,800）。
+          </div>
+        </div>
+
+        <!-- 逾期未繳 / 待收款名冊 -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2 space-y-4">
+          <div class="flex justify-between items-center">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-bell text-rose-500"></i> 未結清款項催繳清單
+            </h3>
+            <span class="text-xs font-semibold px-2.5 py-1 bg-rose-50 text-rose-700 rounded-full" id="overdue-badge">0 筆待繳</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-600">
+              <thead class="bg-slate-50 text-slate-400 text-xs uppercase font-semibold border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-3">帳單號</th>
+                <th class="py-3 px-3">學生 / 年級</th>
+                <th class="py-3 px-3">家長電話</th>
+                <th class="py-3 px-3 text-right">應收餘額</th>
+                <th class="py-3 px-3">到期日</th>
+                <th class="py-3 px-3 text-center">操作</th>
+              </tr>
+              </thead>
+              <tbody id="overdue-table-body" class="divide-y divide-slate-100">
+              <!-- 動態注入 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-</main>
+    <!-- 2. 學生學籍管理 TAB -->
+    <section id="tab-students" class="tab-pane hidden space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">學生學籍與手足名冊</h1>
+          <p class="text-sm text-slate-500">管理學籍資料、在班手足關係綁定（自動判定免收教材書本費）</p>
+        </div>
+        <button onclick="openStudentModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-medium text-sm shadow-md transition-all flex items-center gap-2">
+          <i class="fa-solid fa-user-plus"></i> 新增學生檔案
+        </button>
+      </div>
+
+      <!-- 搜尋與過濾列 -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+          <input type="text" id="student-search-input" oninput="renderStudentsTable()" placeholder="快速檢索學生姓名、家長電話末四碼、就讀學校..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+        </div>
+        <select id="student-grade-filter" onchange="renderStudentsTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="ALL">全部年級</option>
+          <option value="JUNIOR">國中小 (小五~國三)</option>
+          <option value="SENIOR">高中部 (高一~高三)</option>
+        </select>
+      </div>
+
+      <!-- 學生資料表格 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm text-slate-600">
+            <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold border-b border-slate-200">
+            <tr>
+              <th class="py-3.5 px-4">學號/ID</th>
+              <th class="py-3.5 px-4">學生姓名</th>
+              <th class="py-3.5 px-4">就讀學校 / 年級</th>
+              <th class="py-3.5 px-4">家長聯絡電話</th>
+              <th class="py-3.5 px-4">手足家庭群組 (免書費資格)</th>
+              <th class="py-3.5 px-4">目前修課科目</th>
+              <th class="py-3.5 px-4 text-center">快捷動作</th>
+            </tr>
+            </thead>
+            <tbody id="student-table-body" class="divide-y divide-slate-100">
+            <!-- 動態產生 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 智慧開單與加選換班 TAB -->
+    <section id="tab-invoicing" class="tab-pane hidden space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">智慧開單與加選計算</h1>
+          <p class="text-sm text-slate-500">自動階梯多科折減、手動特殊價隔離計算、月中加選作廢舊單結轉</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="resetInvoiceForm()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition-all">
+            <i class="fa-solid fa-arrow-rotate-left mr-1"></i> 重設表單
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側開單表單 (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- 學生選取區 -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center text-xs font-bold">1</span>
+              選擇繳費學生
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">指定學生</label>
+                <select id="invoice-student-select" onchange="onInvoiceStudentChanged()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 bg-white">
+                  <option value="">-- 請選擇學生 --</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">請款收費期別</label>
+                <input type="text" id="invoice-term-name" value="2026年11月份學費" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500">
+              </div>
+            </div>
+
+            <!-- 學生資訊快速預覽 -->
+            <div id="invoice-student-info" class="p-3 bg-slate-50 rounded-xl border border-slate-200 hidden text-xs text-slate-600 flex flex-wrap gap-4 items-center">
+              <span>年級：<b id="info-grade" class="text-slate-800">國二</b></span>
+              <span>家長：<b id="info-parent" class="text-slate-800">陳爸爸</b></span>
+              <span id="info-sibling-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 flex items-center gap-1">
+                <i class="fa-solid fa-tags"></i> 享有在班手足免書費
+              </span>
+            </div>
+
+            <!-- 月中加選作廢重開模式開關 -->
+            <div class="border-t border-slate-100 pt-3">
+              <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" id="reissue-toggle" onchange="toggleReissueMode()" class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4">
+                <span class="font-semibold text-rose-600">啟用「月中加選 / 作廢舊單結轉重開」模式</span>
+              </label>
+              <div id="reissue-panel" class="hidden mt-3 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs space-y-2">
+                <div class="font-bold text-rose-900">選擇欲作廢之舊帳單（原單已繳金額將自動帶入抵扣）：</div>
+                <select id="reissue-old-invoice-select" onchange="calculateInvoice()" class="w-full px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-xs">
+                  <option value="">-- 請選擇該生舊帳單 --</option>
+                </select>
+                <input type="text" id="reissue-reason" placeholder="請輸入作廢原因 (如: 月中加報理化班作廢重開)" class="w-full px-3 py-1.5 rounded-lg border border-rose-300 text-xs">
+              </div>
+            </div>
+          </div>
+
+          <!-- 科目選擇區 (小五~高三英數自 + 總複習) -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex justify-between items-center">
+              <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center text-xs font-bold">2</span>
+                勾選報名課程
+              </h3>
+              <span class="text-xs text-slate-400">已自動對應該生適用課程</span>
+            </div>
+
+            <div id="courses-checkbox-container" class="space-y-3">
+              <!-- 動態產出課程勾選項目 -->
+            </div>
+          </div>
+
+          <!-- 手動特殊價輸入區 (完全隔離) -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex justify-between items-center">
+              <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-bold">3</span>
+                手動特殊價項目 (插班優惠/教材/雜費)
+              </h3>
+              <button type="button" onclick="addManualItemRow()" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg text-xs font-semibold transition-all">
+                <i class="fa-solid fa-plus mr-1"></i> 新增特殊項目
+              </button>
+            </div>
+            <p class="text-xs text-slate-400">※ 此處手動輸入金額獨立計算，絕對不計入國中小英數自階梯多科優惠科數 N。</p>
+            <div id="manual-items-list" class="space-y-2">
+              <!-- 手動項目清單 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側即時試算看板 (5 cols) -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5 sticky top-24">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 class="font-bold text-slate-900 text-lg">開單金額即時試算</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">即時連動中</span>
+            </div>
+
+            <!-- 細項清單預覽 -->
+            <div class="space-y-2 max-h-56 overflow-y-auto pr-1" id="preview-breakdown">
+              <div class="text-xs text-slate-400 text-center py-4">請先勾選學生與報名課程...</div>
+            </div>
+
+            <!-- 金額拆解統計 -->
+            <div class="space-y-2 pt-3 border-t border-slate-100 text-sm">
+              <div class="flex justify-between text-slate-600">
+                <span>標準原價總額：</span>
+                <span id="preview-standard-total">NT$ 0</span>
+              </div>
+              <div class="flex justify-between text-emerald-600 font-medium">
+                <span>階梯多科折減 (報2科折100/報3科折200)：</span>
+                <span id="preview-step-discount">- NT$ 0</span>
+              </div>
+              <div class="flex justify-between text-violet-700">
+                <span>書費小計：</span>
+                <span id="preview-book-total">+ NT$ 0</span>
+              </div>
+              <div class="flex justify-between text-amber-700">
+                <span>特殊價/雜費小計：</span>
+                <span id="preview-manual-total">+ NT$ 0</span>
+              </div>
+              <div id="preview-transferred-row" class="flex justify-between text-rose-600 font-bold hidden">
+                <span>舊單已付結轉抵扣 (Transferred)：</span>
+                <span id="preview-transferred-credit">- NT$ 0</span>
+              </div>
+              <div class="flex justify-between items-center pt-2 border-t border-slate-200">
+                <span class="font-bold text-slate-900 text-base">本單最終應付差額：</span>
+                <span class="font-extrabold text-2xl text-brand-600" id="preview-final-payable">NT$ 0</span>
+              </div>
+            </div>
+
+            <!-- 開單按鈕 -->
+            <button onclick="commitGenerateInvoice()" class="w-full py-3.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2">
+              <i class="fa-solid fa-file-circle-check"></i> 正式產生請款帳單
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 櫃檯收款消帳與收據 TAB -->
+    <section id="tab-payments" class="tab-pane hidden space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">櫃檯收款消帳與對帳</h1>
+          <p class="text-sm text-slate-500">銀行匯款末五碼快速對帳、Redis 防連點扣款鎖、各科明細收據列印</p>
+        </div>
+      </div>
+
+      <!-- 快速對帳檢索列 -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+          <input type="text" id="invoice-search-keyword" oninput="renderInvoiceList()" placeholder="輸入帳單號 (INV-)、學生姓名、或家長匯款末五碼..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+        <select id="invoice-status-filter" onchange="renderInvoiceList()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="ALL">全部狀態</option>
+          <option value="PENDING">未結清 (PENDING / PARTIAL)</option>
+          <option value="PAID">已結清 (PAID)</option>
+          <option value="VOID">已作廢 (VOID)</option>
+        </select>
+      </div>
+
+      <!-- 帳單列表 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm text-slate-600">
+            <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold border-b border-slate-200">
+            <tr>
+              <th class="py-3.5 px-4">帳單編號</th>
+              <th class="py-3.5 px-4">學生姓名 / 年級</th>
+              <th class="py-3.5 px-4">請款期別</th>
+              <th class="py-3.5 px-4 text-right">應收總額</th>
+              <th class="py-3.5 px-4 text-right">前單結轉抵扣</th>
+              <th class="py-3.5 px-4 text-right">實收入帳</th>
+              <th class="py-3.5 px-4 text-center">狀態</th>
+              <th class="py-3.5 px-4 text-center">櫃檯操作</th>
+            </tr>
+            </thead>
+            <tbody id="invoice-table-body" class="divide-y divide-slate-100">
+            <!-- 動態產出 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
 
 <!-- 彈窗：新增學生學籍檔案 (含手足一鍵關聯) -->
 <div id="modal-student" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
@@ -663,7 +828,7 @@
   let COURSES = [];
 
   // ==========================================
-  // 2. 從後端載入的資料庫狀態
+  // 2. 從後端載入的資料庫狀態與登入驗證
   // ==========================================
   let DB = {
     families: [],
@@ -673,15 +838,171 @@
   };
 
   let editingStudentId = null;
+  let authHeader = null;
+  let currentRole = 'ADMIN';
+  let currentUsername = '';
+
+  const ROLE_PRESETS = {
+    ADMIN: {
+      badge: '行政管理端', title: '行政人員系統登入', user: '',
+      hint: '請輸入管理員帳號與密碼。',
+      iconClass: 'bg-brand-50 text-brand-600', icon: 'fa-user-tie', border: 'border-brand-400'
+    },
+    TEACHER: {
+      badge: '授課教師端', title: '授課老師系統登入', user: '',
+      hint: '請輸入教師帳號與密碼。',
+      iconClass: 'bg-emerald-50 text-emerald-600', icon: 'fa-chalkboard-user', border: 'border-emerald-400'
+    },
+    STUDENT: {
+      badge: '學員家長端', title: '學員／家長查詢登入', user: '',
+      hint: '請輸入學生帳號與密碼。',
+      iconClass: 'bg-amber-50 text-amber-600', icon: 'fa-user-graduate', border: 'border-amber-400'
+    }
+  };
+
+  function selectRolePortal(role) {
+    currentRole = role;
+    const cfg = ROLE_PRESETS[role];
+    document.querySelectorAll('.role-card').forEach(c => {
+      c.classList.remove('border-brand-400', 'border-emerald-400', 'border-amber-400');
+      c.classList.add('border-transparent');
+    });
+    document.getElementById(`role-card-${role}`).classList.replace('border-transparent', cfg.border);
+
+    document.getElementById('login-role-badge').innerText = cfg.badge;
+    document.getElementById('login-role-title').innerText = cfg.title;
+    document.getElementById('login-username').value = cfg.user;
+    document.getElementById('hint-cred-text').innerText = cfg.hint;
+
+    const iconBox = document.getElementById('login-role-icon');
+    iconBox.className = `w-12 h-12 rounded-2xl flex items-center justify-center text-xl ${cfg.iconClass}`;
+    iconBox.innerHTML = `<i class="fa-solid ${cfg.icon}"></i>`;
+  }
+
+  async function handlePortalLogin(e) {
+    e.preventDefault();
+    const user = document.getElementById('login-username').value.trim();
+    const pass = document.getElementById('login-password').value;
+    const token = 'Basic ' + btoa(unescape(encodeURIComponent(`${user}:${pass}`)));
+
+    const btn = document.getElementById('btn-portal-login');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 驗證身分中...';
+
+    try {
+      authHeader = token;
+      currentUsername = user;
+      await loadDatabase();
+
+      enterPortalView();
+    } catch (error) {
+      authHeader = null;
+      alert(`登入失敗：${error.message}\n（提示：若使用正式模式啟動，請確認密碼與啟動環境變數一致）`);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> 進入系統';
+    }
+  }
+
+  function enterPortalView() {
+    document.getElementById('portal-home').classList.add('hidden');
+    if (currentRole === 'ADMIN') {
+      document.getElementById('portal-readonly-view').classList.add('hidden');
+      document.getElementById('admin-app-container').classList.remove('hidden');
+      document.getElementById('current-admin-label').innerText = `行政端 (${currentUsername})`;
+      renderDashboard();
+    } else if (currentRole === 'TEACHER') {
+      document.getElementById('admin-app-container').classList.add('hidden');
+      document.getElementById('portal-readonly-view').classList.remove('hidden');
+      document.getElementById('ro-role-tag').innerText = `授課教師端 (${currentUsername})`;
+      document.getElementById('teacher-dashboard-content').classList.remove('hidden');
+      document.getElementById('student-dashboard-content').classList.add('hidden');
+      renderTeacherPortal();
+    } else {
+      document.getElementById('admin-app-container').classList.add('hidden');
+      document.getElementById('portal-readonly-view').classList.remove('hidden');
+      document.getElementById('ro-role-tag').innerText = `學員／家長端 (${currentUsername})`;
+      document.getElementById('teacher-dashboard-content').classList.add('hidden');
+      document.getElementById('student-dashboard-content').classList.remove('hidden');
+      initStudentPortal();
+    }
+  }
+
+  function logoutPortal() {
+    authHeader = null;
+    document.getElementById('admin-app-container').classList.add('hidden');
+    document.getElementById('portal-readonly-view').classList.add('hidden');
+    document.getElementById('portal-home').classList.remove('hidden');
+  }
+
+  function renderTeacherPortal() {
+    const grid = document.getElementById('teacher-courses-grid');
+    grid.innerHTML = COURSES.map(c => {
+      const enrolledStudents = DB.students.filter(s => s.enrolledCourseIds.includes(c.id));
+      const studentBadges = enrolledStudents.length > 0
+              ? enrolledStudents.map(s => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">${s.name} (${s.grade})</span>`).join('')
+              : '<span class="text-xs text-slate-400">目前尚無學員報名</span>';
+      return `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-mono text-slate-400">${c.code}</span>
+              <h3 class="font-bold text-slate-900 text-base">${c.name}</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">${enrolledStudents.length} 位學員</span>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">${studentBadges}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function initStudentPortal() {
+    const sel = document.getElementById('student-portal-selector');
+    sel.innerHTML = DB.students.map(s => `<option value="${s.id}">${s.name} (${s.grade})</option>`).join('');
+    renderStudentPortal();
+  }
+
+  function renderStudentPortal() {
+    const sid = Number(document.getElementById('student-portal-selector').value);
+    const student = DB.students.find(s => s.id === sid);
+    if (!student) return;
+
+    const myCourses = COURSES.filter(c => student.enrolledCourseIds.includes(c.id));
+    document.getElementById('student-portal-courses').innerHTML = myCourses.length > 0
+            ? myCourses.map(c => `<div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200 flex justify-between items-center">
+          <span class="font-bold text-slate-800">${c.name}</span>
+          <span class="text-xs font-mono text-amber-800">NT$ ${c.price.toLocaleString()}/期</span>
+        </div>`).join('')
+            : '<div class="text-xs text-slate-400 py-4 text-center">尚無修課紀錄</div>';
+
+    const myInvoices = DB.invoices.filter(inv => inv.studentId === sid && inv.status !== 'VOID');
+    document.getElementById('student-portal-invoices').innerHTML = myInvoices.length > 0
+            ? myInvoices.map(inv => {
+              const bal = inv.payableAmount - inv.paidAmount - inv.transferredAmount;
+              const badge = inv.status === 'PAID'
+                      ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">已結清</span>'
+                      : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">待繳 NT$ ${bal.toLocaleString()}</span>`;
+              return `<div class="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+            <div>
+              <div class="font-mono font-bold text-sm text-slate-900">${inv.invoiceNo} · ${inv.termName}</div>
+              <div class="text-xs text-slate-500 mt-0.5">應繳總額 NT$ ${inv.payableAmount.toLocaleString()} ｜ 已繳 NT$ ${inv.paidAmount.toLocaleString()}</div>
+            </div>
+            <div>${badge}</div>
+          </div>`;
+            }).join('')
+            : '<div class="text-xs text-slate-400 py-4 text-center">目前無帳單紀錄</div>';
+  }
 
   async function apiRequest(path, options = {}) {
-    const response = await fetch(path, {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(options.headers || {})
-      }
-    });
+    const headers = {
+      'Content-Type': 'application/json',
+      ...(options.headers || {})
+    };
+    if (authHeader) {
+      headers['Authorization'] = authHeader;
+    }
+    const response = await fetch(path, { ...options, headers });
     const result = await response.json();
     if (!response.ok || result.code !== 200) {
       throw new Error(result.message || `API 請求失敗 (${response.status})`);
@@ -730,8 +1051,8 @@
         parentPhone: student.parentPhone,
         note: student.note,
         enrolledCourseIds: enrollments
-          .filter(enrollment => enrollment.studentId === student.id)
-          .map(enrollment => enrollment.courseId)
+                .filter(enrollment => enrollment.studentId === student.id)
+                .map(enrollment => enrollment.courseId)
       })),
       invoices: invoices.map(invoice => ({
         id: invoice.id,
@@ -770,7 +1091,7 @@
     const fetchPage = page => apiRequest(`${path}?page=${page}&size=100`);
     const firstPage = await fetchPage(0);
     const remainingPages = await Promise.all(
-      Array.from({ length: Math.max(0, firstPage.totalPages - 1) }, (_, index) => fetchPage(index + 1))
+            Array.from({ length: Math.max(0, firstPage.totalPages - 1) }, (_, index) => fetchPage(index + 1))
     );
     return firstPage.content.concat(...remainingPages.map(page => page.content));
   }
@@ -800,24 +1121,22 @@
   // 4. 老闆營運儀表板模組
   // ==========================================
   function renderDashboard() {
-    // 排除已作廢 (VOID) 的帳單
     const validInvoices = DB.invoices.filter(inv => inv.status !== 'VOID');
 
     const expectedRevenue = validInvoices.reduce((sum, inv) => sum + inv.payableAmount, 0);
     const actualCollected = validInvoices.reduce((sum, inv) => sum + inv.paidAmount, 0);
     const rate = expectedRevenue > 0 ? Math.round((actualCollected / expectedRevenue) * 100) : 0;
 
-    // 今日收款統計（僅納入有效單據）
     const today = new Date().toLocaleDateString('en-CA');
     const validInvoiceIds = new Set(validInvoices.map(inv => inv.id));
     const todayPayments = DB.payments.filter(payment =>
-      validInvoiceIds.has(payment.invoiceId) && String(payment.receivedAt).slice(0, 10) === today
+            validInvoiceIds.has(payment.invoiceId) && String(payment.receivedAt).slice(0, 10) === today
     );
     const todayCollected = todayPayments.reduce((sum, payment) => sum + payment.amount, 0);
     const todayCash = todayPayments.filter(payment => payment.payMethod === 'CASH')
-      .reduce((sum, payment) => sum + payment.amount, 0);
+            .reduce((sum, payment) => sum + payment.amount, 0);
     const todayBank = todayPayments.filter(payment => payment.payMethod === 'BANK_TRANSFER')
-      .reduce((sum, payment) => sum + payment.amount, 0);
+            .reduce((sum, payment) => sum + payment.amount, 0);
 
     document.getElementById('kpi-expected-revenue').innerText = `NT$ ${expectedRevenue.toLocaleString()}`;
     document.getElementById('kpi-actual-collected').innerText = `NT$ ${actualCollected.toLocaleString()}`;
@@ -828,7 +1147,6 @@
     document.getElementById('kpi-today-bank').innerText = `NT$ ${todayBank.toLocaleString()}`;
     document.getElementById('kpi-student-count').innerText = `${DB.students.length} 位`;
 
-    // 逾期催繳表格
     const overdueTbody = document.getElementById('overdue-table-body');
     overdueTbody.innerHTML = '';
     const pendingInvoices = DB.invoices.filter(inv => inv.status === 'PENDING' || inv.status === 'PARTIAL');
@@ -860,7 +1178,6 @@
       });
     }
 
-    // 學段營收分析
     let juniorRev = 0, seniorRev = 0, reviewRev = 0;
     validInvoices.forEach(inv => {
       inv.items.forEach(item => {
@@ -894,7 +1211,6 @@
     });
 
     filtered.forEach(s => {
-      // 檢查手足
       const siblings = DB.students.filter(other => other.familyGroupId === s.familyGroupId && other.id !== s.id);
       const hasSibling = siblings.length > 0;
       const siblingBadge = hasSibling
@@ -903,7 +1219,6 @@
              </span>`
               : `<span class="text-xs text-slate-400">無在班手足</span>`;
 
-      // 課程名清單
       const courseNames = s.enrolledCourseIds.map(cid => {
         const c = COURSES.find(item => item.id === cid);
         return c ? c.name : '';
@@ -936,7 +1251,6 @@
   function openStudentModal(studentId = null) {
     document.getElementById('form-new-student').reset();
     editingStudentId = studentId;
-    // 填入既有手足下拉選項
     const siblingSelect = document.getElementById('m-sibling-select');
     siblingSelect.innerHTML = `<option value="">-- 無手足在班 (建立新家庭群組) --</option>`;
     DB.students.forEach(s => {
@@ -953,14 +1267,14 @@
       document.getElementById('m-parent-phone').value = student.parentPhone;
       document.getElementById('m-student-note').value = student.note || '';
       const sibling = DB.students.find(other =>
-        other.id !== student.id && other.familyGroupId === student.familyGroupId
+              other.id !== student.id && other.familyGroupId === student.familyGroupId
       );
       if (sibling) siblingSelect.value = sibling.id;
       document.getElementById('student-modal-title').innerHTML =
-        '<i class="fa-solid fa-user-pen text-brand-600 mr-2"></i>更新學生資料';
+              '<i class="fa-solid fa-user-pen text-brand-600 mr-2"></i>更新學生資料';
     } else {
       document.getElementById('student-modal-title').innerHTML =
-        '<i class="fa-solid fa-user-plus text-brand-600 mr-2"></i>新增學生學籍檔案';
+              '<i class="fa-solid fa-user-plus text-brand-600 mr-2"></i>新增學生學籍檔案';
     }
     document.getElementById('modal-student').classList.remove('hidden');
   }
@@ -969,7 +1283,6 @@
     document.getElementById('modal-student').classList.add('hidden');
   }
 
-  // 當在新增學生彈窗選取哥哥姊姊時，自動帶入家長電話與姓名
   function onSiblingSelected() {
     const siblingId = document.getElementById('m-sibling-select').value;
     if (siblingId) {
@@ -991,8 +1304,8 @@
     const siblingId = document.getElementById('m-sibling-select').value;
 
     let familyGroupId = editingStudentId
-      ? DB.students.find(student => student.id === editingStudentId)?.familyGroupId
-      : null;
+            ? DB.students.find(student => student.id === editingStudentId)?.familyGroupId
+            : null;
     if (siblingId) {
       const sibling = DB.students.find(s => s.id == siblingId);
       if (!editingStudentId) familyGroupId = sibling ? sibling.familyGroupId : null;
@@ -1026,8 +1339,8 @@
       renderStudentsTable();
       renderDashboard();
       alert(editingStudentId
-        ? `學生「${name}」資料已更新並儲存至 MySQL。`
-        : `學生「${name}」檔案已建立並儲存至 MySQL。`);
+              ? `學生「${name}」資料已更新並儲存至 MySQL。`
+              : `學生「${name}」檔案已建立並儲存至 MySQL。`);
     } catch (error) {
       alert(`儲存學生資料失敗：${error.message}`);
     }
@@ -1039,7 +1352,6 @@
   let manualItemIndex = 0;
 
   function initInvoicingTab() {
-    // 填入學生下拉
     const select = document.getElementById('invoice-student-select');
     select.innerHTML = `<option value="">-- 請選擇學生 --</option>`;
     DB.students.forEach(s => {
@@ -1071,11 +1383,9 @@
     document.getElementById('info-grade').innerText = student.grade;
     document.getElementById('info-parent').innerText = `${student.parentName} (${student.parentPhone})`;
 
-    // 手足免書費標記
     const hasSibling = DB.students.some(s => s.familyGroupId === student.familyGroupId && s.id !== student.id);
     document.getElementById('info-sibling-badge').style.display = hasSibling ? 'inline-flex' : 'none';
 
-    // 載入該學生可報名課程（依年級篩選英數自，外加 3 門總複習）
     const availableCourses = COURSES.filter(c => c.grade === student.grade || c.stage === 'REVIEW');
 
     let html = '';
@@ -1108,9 +1418,7 @@
     });
     coursesContainer.innerHTML = html;
 
-    // 更新加選作廢模式中的舊帳單選項
     updateReissueOldInvoiceOptions(student.id);
-
     calculateInvoice();
   }
 
@@ -1125,7 +1433,6 @@
   function updateReissueOldInvoiceOptions(studentId) {
     const oldSelect = document.getElementById('reissue-old-invoice-select');
     oldSelect.innerHTML = `<option value="">-- 請選擇該生舊帳單 --</option>`;
-    // 列出該學生非 VOID 的已開立帳單
     const studentInvoices = DB.invoices.filter(inv => inv.studentId == studentId && inv.status !== 'VOID');
     studentInvoices.forEach(inv => {
       oldSelect.innerHTML += `<option value="${inv.id}">${inv.invoiceNo} (${inv.termName} - 實收 NT$${inv.paidAmount})</option>`;
@@ -1161,11 +1468,10 @@
   function isYoungerSibling(student) {
     if (!student.familyGroupId) return false;
     return DB.students.some(sibling =>
-      sibling.id !== student.id && sibling.familyGroupId === student.familyGroupId && gradeRank(sibling.grade) > gradeRank(student.grade)
+            sibling.id !== student.id && sibling.familyGroupId === student.familyGroupId && gradeRank(sibling.grade) > gradeRank(student.grade)
     );
   }
 
-  // ★★★ 核心計價運算邏輯 ★★★
   function calculateInvoice() {
     const studentId = document.getElementById('invoice-student-select').value;
     const previewBreakdown = document.getElementById('preview-breakdown');
@@ -1177,23 +1483,19 @@
     }
 
     const student = DB.students.find(s => s.id == studentId);
-    const isJunior = student.grade.startsWith('小') || student.grade.startsWith('國');
     const youngerSibling = isYoungerSibling(student);
 
-    // 取得所有選取的課程 ID
     const checkedBoxes = document.querySelectorAll('input[name="selected-courses"]:checked');
     const selectedCourseIds = Array.from(checkedBoxes).map(cb => parseInt(cb.value));
     const selectedCourses = COURSES.filter(c => selectedCourseIds.includes(c.id));
     const bookCourseIds = Array.from(document.querySelectorAll('input[name="selected-book-courses"]:checked'))
-      .map(cb => parseInt(cb.value))
-      .filter(courseId => selectedCourseIds.includes(courseId));
+            .map(cb => parseInt(cb.value))
+            .filter(courseId => selectedCourseIds.includes(courseId));
 
-    // 劃分三類
     const juniorStandardCourses = selectedCourses.filter(c => c.stage === 'JUNIOR');
     const seniorStandardCourses = selectedCourses.filter(c => c.stage === 'SENIOR');
     const reviewCourses = selectedCourses.filter(c => c.stage === 'REVIEW');
 
-    // 1. 類別 A：國中小階梯折減計算
     const N = juniorStandardCourses.length;
     let juniorUnitPrice = 2000;
     let juniorUnitDiscount = 0;
@@ -1216,7 +1518,6 @@
       });
     });
 
-    // 2. 類別 B：高中部 (每科 2,500) 與 總複習 (每科 600)
     seniorStandardCourses.forEach(c => {
       standardTotal += c.price;
       itemsBreakdown.push({
@@ -1248,7 +1549,6 @@
       });
     });
 
-    // 3. 類別 C：手動特殊價項目 (隔離不計入 N)
     let manualTotal = 0;
     const manualRows = document.querySelectorAll('#manual-items-list > div');
     manualRows.forEach(row => {
@@ -1267,22 +1567,19 @@
       }
     });
 
-    // 4. 加選作廢結轉抵扣
     let transferredCredit = 0;
     const isReissue = document.getElementById('reissue-toggle').checked;
     if (isReissue) {
       const oldInvId = document.getElementById('reissue-old-invoice-select').value;
       if (oldInvId) {
         const oldInv = DB.invoices.find(inv => inv.id == oldInvId);
-        if (oldInv) transferredCredit = oldInv.paidAmount; // 轉入舊單已收金額
+        if (oldInv) transferredCredit = oldInv.paidAmount;
       }
     }
 
-    // 計算最終應付
     const fullPayable = (standardTotal - stepDiscountTotal) + bookTotal + manualTotal;
     const finalPayable = Math.max(fullPayable - transferredCredit, 0);
 
-    // 渲染即時細項清單
     previewBreakdown.innerHTML = '';
     if (itemsBreakdown.length === 0) {
       previewBreakdown.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">尚未選擇任何收費科目</div>`;
@@ -1297,7 +1594,6 @@
       });
     }
 
-    // 渲染金額統計
     document.getElementById('preview-standard-total').innerText = `NT$ ${standardTotal.toLocaleString()}`;
     document.getElementById('preview-step-discount').innerText = `- NT$ ${stepDiscountTotal.toLocaleString()}`;
     document.getElementById('preview-book-total').innerText = `+ NT$ ${bookTotal.toLocaleString()}`;
@@ -1313,7 +1609,6 @@
 
     document.getElementById('preview-final-payable').innerText = `NT$ ${finalPayable.toLocaleString()}`;
 
-    // 暫存於 DOM 物件供產單使用
     window.currentCalculation = {
       studentId: student.id,
       studentName: student.name,
@@ -1358,17 +1653,17 @@
 
     const termName = document.getElementById('invoice-term-name').value.trim() || '2026年11月份學費';
     const manualItems = Array.from(document.querySelectorAll('#manual-items-list > div'))
-      .map(row => ({
-        title: row.querySelector('.manual-name').value.trim() || '自訂特殊項目',
-        amount: Number(row.querySelector('.manual-amount').value) || 0,
-        note: row.querySelector('.manual-note').value.trim()
-      }))
-      .filter(item => item.amount > 0);
+            .map(row => ({
+              title: row.querySelector('.manual-name').value.trim() || '自訂特殊項目',
+              amount: Number(row.querySelector('.manual-amount').value) || 0,
+              note: row.querySelector('.manual-note').value.trim()
+            }))
+            .filter(item => item.amount > 0);
     const courseIds = Array.from(document.querySelectorAll('input[name="selected-courses"]:checked'))
-      .map(checkbox => Number(checkbox.value));
+            .map(checkbox => Number(checkbox.value));
     const bookCourseIds = Array.from(document.querySelectorAll('input[name="selected-book-courses"]:checked'))
-      .map(checkbox => Number(checkbox.value))
-      .filter(courseId => courseIds.includes(courseId));
+            .map(checkbox => Number(checkbox.value))
+            .filter(courseId => courseIds.includes(courseId));
 
     try {
       let invoice;
@@ -1422,7 +1717,6 @@
     tbody.innerHTML = '';
 
     const filtered = DB.invoices.filter(inv => {
-      // 匯款末五碼檢索關聯
       const relatedPayment = DB.payments.find(p => p.invoiceId === inv.id);
       const lastFive = relatedPayment && relatedPayment.transferLastFive ? relatedPayment.transferLastFive : '';
 
@@ -1437,14 +1731,12 @@
       return matchKeyword && matchStatus;
     });
 
-    filtered.forEach(inv => {
+    filtered.sort((left, right) => right.id - left.id).forEach(inv => {
       let statusBadge = '';
       if (inv.status === 'PENDING') statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">未繳費</span>`;
       else if (inv.status === 'PARTIAL') statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">部分繳納</span>`;
       else if (inv.status === 'PAID') statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">已全額結清</span>`;
       else if (inv.status === 'VOID') statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-600 line-through">已作廢</span>`;
-
-      const balance = inv.payableAmount - inv.paidAmount - inv.transferredAmount;
 
       tbody.innerHTML += `
           <tr class="hover:bg-slate-50 transition-all ${inv.status === 'VOID' ? 'opacity-50' : ''}">
@@ -1506,7 +1798,6 @@
     else container.classList.add('hidden');
   }
 
-  // 處理收款並由後端 Redis 鎖防止重複提交
   let isProcessingLock = false;
 
   async function handleProcessPayment(e) {
@@ -1567,7 +1858,6 @@
     document.getElementById('rec-date').innerText = p ? p.receivedAt : '2026-11-20';
     document.getElementById('rec-cashier').innerText = p ? p.receivedBy : '櫃檯行政';
 
-    // 渲染科目實收單價清單
     const itemsContainer = document.getElementById('rec-items-list');
     itemsContainer.innerHTML = '';
     inv.items.forEach((item, idx) => {
@@ -1614,11 +1904,14 @@
   // 9. 頁面載入預設啟動
   // ==========================================
   window.onload = async function() {
-    try {
-      await loadDatabase();
-      renderDashboard();
-    } catch (error) {
-      alert(`載入 MySQL 資料失敗：${error.message}`);
+    selectRolePortal('ADMIN');
+    if (authHeader) {
+      try {
+        await loadDatabase();
+        enterPortalView();
+      } catch (e) {
+        logoutPortal();
+      }
     }
   };
 </script>

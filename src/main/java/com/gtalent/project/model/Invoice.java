@@ -1,5 +1,7 @@
 package com.gtalent.project.model;
 
+import java.util.Objects;
+import java.util.Observable;
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
@@ -60,8 +62,23 @@ public class Invoice {
     public enum InvoiceStatus { PENDING, PARTIAL, PAID, VOID }
 
     public void recordPayment(BigDecimal paymentAmount) {
-        this.paidAmount = this.paidAmount.add(paymentAmount);
-        if (this.paidAmount.compareTo(this.payableAmount.subtract(this.transferredAmount)) >= 0) {
+        if (paymentAmount == null || paymentAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("收款金額必須大於 0");
+        }
+        BigDecimal paid = Objects.requireNonNullElse(this.paidAmount, BigDecimal.ZERO);
+        BigDecimal transferred = Objects.requireNonNullElse(this.transferredAmount, BigDecimal.ZERO);
+        BigDecimal remaining = this.payableAmount.subtract(transferred).subtract(paid);
+
+        if (paymentAmount.compareTo(remaining) > 0) {
+            throw new IllegalArgumentException(
+                    String.format("實收金額 (%s) 不可大於帳單未繳餘額 (%s)！",
+                            paymentAmount.stripTrailingZeros().toPlainString(),
+                            remaining.stripTrailingZeros().toPlainString())
+            );
+        }
+
+        this.paidAmount = paid.add(paymentAmount);
+        if (this.paidAmount.compareTo(this.payableAmount.subtract(transferred)) == 0) {
             this.status = InvoiceStatus.PAID;
         } else {
             this.status = InvoiceStatus.PARTIAL;

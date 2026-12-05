@@ -155,3 +155,8 @@ INSERT INTO invoice_items (invoice_id, course_id, item_category, title, unit_pri
 -- 第二階段補繳收款紀錄
 INSERT INTO payments (receipt_no, invoice_id, student_id, amount, pay_method, transfer_last_five, received_by, note) VALUES
 ('REC-20261115-0018', 2, 1, 2400.00, 'CASH', NULL, 'admin_joyce', '陳爸爸到櫃檯補繳差額現金');
+
+-- 第二階段有效選課：陳大明加選國二自然與數學總複習
+INSERT INTO enrollments (student_id, course_id, joined_date, is_active) VALUES
+(1, 12, '2026-11-15', TRUE), -- J2-SCI
+(1, 26, '2026-11-15', TRUE); -- REV-MATH

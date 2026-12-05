@@ -6,7 +6,7 @@ spring:
     name: project
 
   datasource:
-    url: jdbc:mysql://localhost:3307/cramschool_db?useUnicode=true&characterEncoding=utf8mb4&connectionCollation=utf8mb4_unicode_ci&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Taipei
+    url: jdbc:mysql://localhost:3307/cramschool_db?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Taipei
     username: cramuser
     password: crampassword
     driver-class-name: com.mysql.cj.jdbc.Driver

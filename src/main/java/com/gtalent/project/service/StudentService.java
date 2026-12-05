@@ -1,3 +1,4 @@
+
 package com.gtalent.project.service;
 
 import com.gtalent.project.model.Course;
@@ -34,13 +35,17 @@ public class StudentService {
     public StudentDetailResponse createStudent(CreateStudentRequest req) {
         FamilyGroup familyGroup = null;
         if (req.familyGroupId() != null) {
-            familyGroup = familyGroupRepository.findById(req.familyGroupId()).orElse(null);
+            familyGroup = familyGroupRepository.findById(req.familyGroupId())
+                    .orElseThrow(() -> new RuntimeException("找不到家庭群組 ID: " + req.familyGroupId()));
         } else if (StringUtils.hasText(req.parentPhone())) {
-            familyGroup = familyGroupRepository.findByParentPhone(req.parentPhone())
-                    .orElseGet(() -> familyGroupRepository.save(FamilyGroup.builder()
-                            .parentName(req.parentName())
-                            .parentPhone(req.parentPhone())
-                            .build()));
+            // 未選擇手足（無 familyGroupId）時，電話號碼不可與現有學員重複
+            if (studentRepository.existsByParentPhone(req.parentPhone())) {
+                throw new RuntimeException("該家長電話號碼已存在，若為兄弟姊妹請選擇「關聯手足／家庭群組」！");
+            }
+            familyGroup = familyGroupRepository.save(FamilyGroup.builder()
+                    .parentName(req.parentName())
+                    .parentPhone(req.parentPhone())
+                    .build());
         }
 
         Student student = studentRepository.save(Student.builder()
@@ -74,6 +79,23 @@ public class StudentService {
     public StudentDetailResponse updateStudent(Long id, UpdateStudentRequest req) {
         Student student = studentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("找不到學生 ID: " + id));
+
+        FamilyGroup familyGroup = null;
+        if (req.familyGroupId() != null) {
+            familyGroup = familyGroupRepository.findById(req.familyGroupId())
+                    .orElseThrow(() -> new RuntimeException("找不到家庭群組 ID: " + req.familyGroupId()));
+        } else if (StringUtils.hasText(req.parentPhone())) {
+            // 未選擇手足時，電話不可與「其他」學員重複
+            if (studentRepository.existsByParentPhoneAndIdNot(req.parentPhone(), id)) {
+                throw new RuntimeException("該家長電話號碼已存在，若為兄弟姊妹請選擇「關聯手足／家庭群組」！");
+            }
+            familyGroup = familyGroupRepository.findByParentPhone(req.parentPhone())
+                    .orElseGet(() -> familyGroupRepository.save(FamilyGroup.builder()
+                            .parentName(req.parentName())
+                            .parentPhone(req.parentPhone())
+                            .build()));
+        }
+
         student.setName(req.name());
         student.setSchoolName(req.schoolName());
         student.setGradeLevel(req.gradeLevel());
@@ -83,20 +105,9 @@ public class StudentService {
             student.setEmergencyPhone(req.emergencyPhone());
         }
         student.setNote(req.note());
-
-        FamilyGroup familyGroup = null;
-        if (req.familyGroupId() != null) {
-            familyGroup = familyGroupRepository.findById(req.familyGroupId())
-                    .orElseThrow(() -> new RuntimeException("找不到家庭群組 ID: " + req.familyGroupId()));
-        } else if (StringUtils.hasText(req.parentPhone())) {
-            familyGroup = familyGroupRepository.findByParentPhone(req.parentPhone())
-                    .orElseGet(() -> familyGroupRepository.save(FamilyGroup.builder()
-                            .parentName(req.parentName())
-                            .parentPhone(req.parentPhone())
-                            .build()));
-        }
         student.setFamilyGroup(familyGroup);
         studentRepository.save(student);
+
         if (familyGroup != null) {
             familyGroup.setParentName(req.parentName());
             familyGroup.setParentPhone(req.parentPhone());

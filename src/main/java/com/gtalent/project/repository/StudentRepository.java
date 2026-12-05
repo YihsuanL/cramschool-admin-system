@@ -14,4 +14,8 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     boolean existsByFamilyGroupIdAndIdNotAndStatus(Long familyGroupId, Long studentId, Student.StudentStatus status);
     List<Student> findByFamilyGroupId(Long familyGroupId);
     long countByStatus(Student.StudentStatus status);
+
+    // 新增：檢查家長電話是否已存在（新增與修改用）
+    boolean existsByParentPhone(String parentPhone);
+    boolean existsByParentPhoneAndIdNot(String parentPhone, Long id);
 }

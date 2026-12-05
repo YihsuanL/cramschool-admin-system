@@ -1,5 +1,7 @@
 package com.gtalent.project.service;
 
+import java.math.BigDecimal;
+import java.util.Objects;
 import com.gtalent.project.model.Invoice;
 import com.gtalent.project.model.InvoiceDto.*;
 import com.gtalent.project.model.Payment;
@@ -50,6 +52,10 @@ public class PaymentService {
      */
     @Transactional(rollbackFor = Exception.class)
     public PaymentResponse processPayment(ProcessRequest req) {
+        if (req.amount() == null || req.amount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("實收金額必須大於 0！");
+        }
+
         String lockKey = "lock:invoice:pay:" + req.invoiceId();
         String lockToken = UUID.randomUUID().toString();
         Boolean acquired = redisTemplate.opsForValue().setIfAbsent(lockKey, lockToken, SUBMIT_LOCK_TTL);
@@ -63,6 +69,18 @@ public class PaymentService {
 
         if (invoice.getStatus() == Invoice.InvoiceStatus.PAID) throw new RuntimeException("該帳單已結清！");
         if (invoice.getStatus() == Invoice.InvoiceStatus.VOID) throw new RuntimeException("作廢帳單無法收款！");
+
+        // 檢查實收金額是否大於未繳餘額（應收 - 已轉入抵扣 - 已繳金額）
+        BigDecimal paid = Objects.requireNonNullElse(invoice.getPaidAmount(), BigDecimal.ZERO);
+        BigDecimal transferred = Objects.requireNonNullElse(invoice.getTransferredAmount(), BigDecimal.ZERO);
+        BigDecimal remaining = invoice.getPayableAmount().subtract(transferred).subtract(paid);
+        if (req.amount().compareTo(remaining) > 0) {
+            throw new IllegalArgumentException(
+                    String.format("實收金額 (%s) 不可大於帳單未繳餘額 (%s)！",
+                            req.amount().stripTrailingZeros().toPlainString(),
+                            remaining.stripTrailingZeros().toPlainString())
+            );
+        }
 
         String receiptNo = "REC-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
 
